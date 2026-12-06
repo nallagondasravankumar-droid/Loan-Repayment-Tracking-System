@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Loan #{{ loan.id }} · Loan Tracker{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">LOAN #{{ loan.id }}</p><h1>{{ loan.borrower }}</h1><p class="muted">{{ loan.lender }} · {{ loan.tenure_months }} months · {{ loan.annual_rate }}% annual interest</p></div><a class="button secondary" href="{{ url_for('index') }}">← Dashboard</a></div>
+<div class="summary-grid">
+<div class="summary card"><small>Principal</small><strong>₹{{ "%.2f"|format(loan.principal) }}</strong></div>
+<div class="summary card"><small>Total scheduled</small><strong>₹{{ total_due }}</strong></div>
+<div class="summary card"><small>Total paid</small><strong class="green">₹{{ total_paid }}</strong></div>
+<div class="summary card"><small>Remaining installments</small><strong>₹{{ total_remaining }}</strong></div>
+</div>
+<section class="card"><h2>Repayment Schedule</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Due date</th><th>Installment</th><th>Principal</th><th>Interest</th><th>Paid</th><th>Status</th><th>Record payment</th></tr></thead><tbody>
+{% for i in installments %}
+<tr><td>{{ i.installment_no }}</td><td>{{ i.due_date }}</td><td>₹{{ "%.2f"|format(i.amount) }}</td><td>₹{{ "%.2f"|format(i.principal_part) }}</td><td>₹{{ "%.2f"|format(i.interest_part) }}</td><td>₹{{ "%.2f"|format(i.paid_amount) }}</td>
+<td><span class="status {{ i.status|lower|replace(' ','-') }}">{{ i.status }}</span></td>
+<td>{% if i.paid_amount < i.amount %}<form class="pay-form" method="post" action="{{ url_for('record_payment',installment_id=i.id) }}">
+<input aria-label="Payment amount" name="amount" type="number" min="0.01" max="{{ '%.2f'|format(i.amount-i.paid_amount) }}" step="0.01" placeholder="Amount" required>
+<input aria-label="Payment date" name="payment_date" type="date" value="{{ i.due_date }}" required>
+<select name="mode" aria-label="Payment mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Card</option><option>Other</option></select>
+<input name="reference" placeholder="Reference (optional)">
+<button class="small-button" type="submit">Save</button></form>{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div></section>
+<section class="card"><h2>Payment History</h2>{% if payments %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Installment</th><th>Amount</th><th>Mode</th><th>Reference</th></tr></thead><tbody>
+{% for p in payments %}<tr><td>{{ p.payment_date }}</td><td>#{{ p.installment_no }}</td><td>₹{{ "%.2f"|format(p.amount) }}</td><td>{{ p.mode }}</td><td>{{ p.reference or "—" }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No payments recorded yet.</p>{% endif %}</section>
+<section class="danger-zone"><form method="post" action="{{ url_for('delete_loan',loan_id=loan.id) }}" onsubmit="return confirm('Delete this loan and all its local tracking records?')"><button class="button danger" type="submit">Delete Loan</button></form></section>
+{% endblock %}

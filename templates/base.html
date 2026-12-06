@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Loan Repayment Tracker{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body>
+<header><div class="brand"><span class="mark">₹</span><div><b>Loan Repayment Tracker</b><small>Track · Manage · Repay</small></div></div>
+<nav><a href="{{ url_for('index') }}">Dashboard</a><a class="nav-button" href="{{ url_for('new_loan') }}">+ Add Loan</a></nav></header>
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+{% for category,message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</main><footer>Educational project prototype · Not a bank service or payment processor</footer>
+</body></html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Add Loan · Loan Tracker{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">LOAN SETUP</p><h1>Add a Loan</h1><p class="muted">Enter the agreed loan details to create an estimated EMI schedule.</p></div></div>
+<section class="card form-card"><form method="post">
+<div class="form-grid">
+<label>Borrower name<input name="borrower" required maxlength="100" placeholder="e.g. Asha Kumar"></label>
+<label>Lender name<input name="lender" required maxlength="100" placeholder="e.g. Example Bank"></label>
+<label>Principal amount (₹)<input name="principal" type="number" min="0.01" step="0.01" required placeholder="500000"></label>
+<label>Annual interest rate (%)<input name="rate" type="number" min="0" max="100" step="0.01" required placeholder="8.5"></label>
+<label>Tenure (months)<input name="months" type="number" min="1" max="600" required placeholder="60"></label>
+<label>First installment anchor date<input name="start_date" type="date" required value="{{ today }}"></label>
+</div>
+<p class="note">The first installment due date is set one month after the anchor date. This prototype assumes a fixed annual rate and monthly reducing-balance EMI.</p>
+<div class="actions"><a class="button secondary" href="{{ url_for('index') }}">Cancel</a><button class="button" type="submit">Create Loan Schedule</button></div>
+</form></section>
+{% endblock %}
